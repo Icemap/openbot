@@ -1450,6 +1450,12 @@ CAPTCHA vendor, or an element or text that holds the password touches the box, a
 after the capture. It cannot see a password that the page draws on a canvas, in a picture or in a closed
 shadow root. The `secret-handoff` scenario of `bun run test:browser` covers it and writes
 `.openbot-build/browser-captcha-after-password.json`.
+A file that the page downloads during the entry, or while it keeps a password, is saved, and the next
+browser tool result gives its path, as for each other download. The tab diagnostics do not get that download
+or its address. When the suggested file name holds a submitted secret (also with other letter case or with
+special characters replaced), OpenBot saves the file as `download-<time>` with its extension. The host makes
+this check when the download starts, because a new document clears the submitted values
+(`fileNameHoldsSecret`). The `downloads` part of `secret-handoff` covers it.
 The user's live view and takeover stay. The tab refuses a navigation, redirect or popup whose address
 holds the password (as a whole address value when the password is shorter than 8 characters), adds a
 load diagnostic for it, and does not save such an address. For a frame on HTTPS and on the same site

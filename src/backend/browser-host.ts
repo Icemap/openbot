@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { isIP } from "node:net";
-import { join } from "node:path";
+import { basename, extname, join } from "node:path";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type {
   AgentBrowserProfile,
@@ -559,6 +559,12 @@ function alertTextWithoutSecrets(
   const scrub = new CardValueScrub();
   for (const value of secrets) scrub.addDocumentSecret(value, false, anyCase);
   return alerts.map((text) => scrub.text(text)).join("\n");
+}
+
+function neutralDownloadName(suggested: string, holdsSecret: (name: string) => boolean): string {
+  const extension = extname(suggested);
+  const kept = holdsSecret(basename(suggested, extension)) && !holdsSecret(extension) ? extension : "";
+  return downloadFileName(`download-${Date.now()}${kept}`);
 }
 
 export function createBackgroundWindow(): BaseWindow {
@@ -6031,13 +6037,14 @@ export class BrowserHost {
     );
     target.on("will-download", (event, item, contents) => {
       const tab = [...this.#tabs.values()].find((candidate) => candidate.contents === contents);
-      if (tab?.secret) {
-        event.preventDefault();
-        return;
-      }
+      const startedProtected = Boolean(tab?.secret || tab?.keptSecrets);
+      const diagnose = (kind: "load" | "network", level: "error" | "info", message: string) => {
+        if (!tab || startedProtected || tab.secret || tab.keptSecrets) return;
+        tab.diagnostics.add({ kind, level, message, ...diagnosticUrlField(item.getURL()) });
+      };
       let note: BrowserDownloadNote | undefined;
       const noteDownload = (text: string) => {
-        if (!tab || tab.secret || tab.keptSecrets) return;
+        if (!tab) return;
         const scrubbed = redactText(tab.engine.scrubText(`Browser download in tab ${tab.id}: ${text}`));
         if (note && this.#downloadNotes.includes(note)) {
           note.text = scrubbed;
@@ -6053,8 +6060,8 @@ export class BrowserHost {
         this.#downloadNotes = [...this.#downloadNotes, added].slice(-MAX_DOWNLOAD_NOTES);
       };
       const stopped = (message: string) => {
-        if (!tab || tab.secret || tab.keptSecrets) return;
-        tab.diagnostics.add({ kind: "network", level: "error", message, ...diagnosticUrlField(item.getURL()) });
+        if (!tab) return;
+        diagnose("network", "error", message);
         noteDownload(message);
         this.#emitChanged();
       };
@@ -6070,7 +6077,10 @@ export class BrowserHost {
         stopped(DOWNLOAD_TOO_LARGE);
         return;
       }
-      const safeName = downloadFileName(item.getFilename());
+      const suggestedName = item.getFilename();
+      const safeName = tab?.engine.fileNameHoldsSecret(suggestedName)
+        ? neutralDownloadName(suggestedName, (name) => tab.engine.fileNameHoldsSecret(name))
+        : downloadFileName(suggestedName);
       const downloadPath = uniqueDownloadPath(
         this.#downloadsRoot,
         safeName || `download-${Date.now()}`,
@@ -6127,9 +6137,8 @@ export class BrowserHost {
         this.#reservedDownloadPaths.delete(downloadPath);
         if (state === "interrupted") stopped("Download failed before the file was complete. Try again.");
         if (state !== "completed") return;
-        if (!tab || tab.secret || tab.keptSecrets) return;
         const message = `Download complete: saved at ${downloadPath} (${item.getReceivedBytes()} bytes)`;
-        tab.diagnostics.add({ kind: "load", level: "info", message, ...diagnosticUrlField(item.getURL()) });
+        diagnose("load", "info", message);
         noteDownload(`${message}.`);
       });
     });

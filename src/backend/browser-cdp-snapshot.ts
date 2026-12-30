@@ -1375,9 +1375,18 @@ function nodeAttributes(value: unknown): Record<string, string> {
 
 const HIDDEN_SECURITY_CODE = "•••";
 
+function fileNameKey(value: string): string {
+  return value
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, "_")
+    .replace(/^_|_$/gu, "");
+}
+
 export class CardValueScrub {
   readonly #numbers = new Map<string, { pattern: RegExp; replacement: string }>();
   #documentValues = new Map<string, RegExp>();
+  #documentNameKeys = new Set<string>();
   #documentSecretShown = false;
 
   add(number: string, securityCode: string): void {
@@ -1396,6 +1405,8 @@ export class CardValueScrub {
     this.#documentSecretShown ||= shown;
     const forms = [secret, encodeURIComponent(secret), new URLSearchParams({ v: secret }).toString().slice(2)];
     for (const value of new Set(forms)) {
+      const nameKey = fileNameKey(value);
+      if (nameKey) this.#documentNameKeys.add(nameKey);
       const key = anyCase ? `any-case:${value}` : value;
       if (!value || this.#documentValues.has(key)) continue;
       const escaped = value.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
@@ -1410,7 +1421,13 @@ export class CardValueScrub {
 
   endDocument(): void {
     this.#documentValues = new Map();
+    this.#documentNameKeys = new Set();
     this.#documentSecretShown = false;
+  }
+
+  fileNameHoldsSecret(name: string): boolean {
+    const key = fileNameKey(name);
+    return [...this.#documentNameKeys].some((secret) => key.includes(secret));
   }
 
   get documentSecretShown(): boolean {
