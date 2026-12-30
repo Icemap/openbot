@@ -208,15 +208,7 @@ function parseCliCodePrompt(flow: CliCodePrompt["flow"], output: string): CliCod
   }
   if (flow === "link") return { flow, verificationUrl: parsed.href };
   const userCode = codeAfterConfirmLine(text) ?? codeOnEnterLine(text);
-  if (!userCode) return null;
-  const base = new URL(parsed.href);
-  base.search = "";
-  return {
-    flow,
-    userCode,
-    verificationUrl: base.href,
-    verificationUrlComplete: parsed.search ? parsed.href : null,
-  };
+  return userCode ? deviceCodePrompt(parsed, userCode) : null;
 }
 
 function pastePage(url: URL): string {
