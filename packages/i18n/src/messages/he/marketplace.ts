@@ -2425,7 +2425,7 @@ export const messages = {
     other: "למחוק {count} מיומנויות?",
   },
   "marketplace.skills.library.confirmManyDescription":
-    "לאף סוכן אין את המיומנויות האלה. פעולה זו מוחקת אותן מספריית המיומנויות. אי אפשר לבטל אותה.",
+    "פעולה זו מוחקת את המיומנויות האלה מספריית המיומנויות. אם לצ'אט תהליך העבודה יש אחת מהן, גם הוא יאבד אותה. אי אפשר לבטל את הפעולה.",
   "marketplace.skills.library.confirmMany": {
     one: "מחיקת מיומנות {count}",
     two: "מחיקת {count} מיומנויות",

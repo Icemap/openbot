@@ -2817,7 +2817,7 @@ export const messages = {
     other: "Excluir {count} habilidades?",
   },
   "marketplace.skills.library.confirmManyDescription":
-    "Nenhum agente tem estas habilidades. Isto as exclui da biblioteca de habilidades. Não é possível desfazer.",
+    "Isto exclui estas habilidades da biblioteca de habilidades. Se o chat do fluxo de trabalho tiver alguma delas, também a perde. Não é possível desfazer.",
   "marketplace.skills.library.confirmMany": { one: "Excluir {count} habilidade", other: "Excluir {count} habilidades" },
   "marketplace.notice.agentAdded": "{name} foi adicionado.",
   "marketplace.notice.agentUpdated": "{name} foi atualizado.",

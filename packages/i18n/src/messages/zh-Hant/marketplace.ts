@@ -2287,7 +2287,8 @@ export const messages = {
   "marketplace.skills.library.select": "選擇 {name}",
   "marketplace.skills.library.toDelete": "要刪除的技能",
   "marketplace.skills.library.confirmManyTitle": { one: "刪除 {count} 個技能？", other: "刪除 {count} 個技能？" },
-  "marketplace.skills.library.confirmManyDescription": "沒有助手擁有這些技能。此操作會從技能庫刪除它們，且無法撤銷。",
+  "marketplace.skills.library.confirmManyDescription":
+    "此操作會從技能庫刪除這些技能。如果工作流聊天擁有其中的技能，也會失去它。此操作無法撤銷。",
   "marketplace.skills.library.confirmMany": {
     other: "刪除 {count} 項技能",
   },

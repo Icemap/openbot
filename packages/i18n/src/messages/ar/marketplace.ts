@@ -2643,7 +2643,7 @@ export const messages = {
     other: "حذف {count} مهارة؟",
   },
   "marketplace.skills.library.confirmManyDescription":
-    "لا يملك أي وكيل هذه المهارات. يحذفها هذا من مكتبة المهارات. لا يمكن التراجع عن ذلك.",
+    "يحذف هذا هذه المهارات من مكتبة المهارات. إذا كانت دردشة سير العمل تملك إحداها، فستفقدها أيضًا. لا يمكن التراجع عن ذلك.",
   "marketplace.skills.library.confirmMany": {
     zero: "حذف {count} مهارة",
     one: "حذف مهارة واحدة",

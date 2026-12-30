@@ -2793,7 +2793,7 @@ export const messages = {
   "marketplace.skills.library.toDelete": "削除するスキル",
   "marketplace.skills.library.confirmManyTitle": { other: "{count} 件のスキルを削除しますか？" },
   "marketplace.skills.library.confirmManyDescription":
-    "これらのスキルを持つエージェントはありません。スキルライブラリから削除します。元に戻せません。",
+    "これらのスキルをスキルライブラリから削除します。ワークフローのチャットにあるスキルは、そこからも削除されます。元に戻せません。",
   "marketplace.skills.library.confirmMany": { other: "{count} 件のスキルを削除" },
 
   "marketplace.notice.agentAdded": "{name} を追加しました。",

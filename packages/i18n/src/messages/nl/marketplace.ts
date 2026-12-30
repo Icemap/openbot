@@ -2793,7 +2793,7 @@ export const messages = {
     other: "{count} vaardigheden verwijderen?",
   },
   "marketplace.skills.library.confirmManyDescription":
-    "Geen agent heeft deze vaardigheden. Ze worden uit de vaardighedenbibliotheek verwijderd. Dit kun je niet ongedaan maken.",
+    "Deze vaardigheden worden uit de vaardighedenbibliotheek verwijderd. Als de workflowchat er een heeft, raakt die hem ook kwijt. Dit kun je niet ongedaan maken.",
   "marketplace.skills.library.confirmMany": {
     one: "{count} vaardigheid verwijderen",
     other: "{count} vaardigheden verwijderen",

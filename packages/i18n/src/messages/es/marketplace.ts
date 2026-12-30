@@ -2860,7 +2860,7 @@ export const messages = {
     other: "¿Eliminar {count} habilidades?",
   },
   "marketplace.skills.library.confirmManyDescription":
-    "Ningún agente tiene estas habilidades. Esto las elimina de la biblioteca de habilidades. No se puede deshacer.",
+    "Esto elimina estas habilidades de la biblioteca de habilidades. Si el chat del flujo de trabajo tiene alguna, también la pierde. No se puede deshacer.",
   "marketplace.skills.library.confirmMany": {
     one: "Eliminar {count} habilidad",
     other: "Eliminar {count} habilidades",

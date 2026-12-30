@@ -2818,7 +2818,7 @@ export const messages = {
     other: "Usunąć {count} umiejętności?",
   },
   "marketplace.skills.library.confirmManyDescription":
-    "Żaden agent nie ma tych umiejętności. Zostaną usunięte z biblioteki umiejętności. Tego nie można cofnąć.",
+    "Te umiejętności zostaną usunięte z biblioteki umiejętności. Jeśli czat przepływu ma którąś z nich, też ją straci. Tego nie można cofnąć.",
   "marketplace.skills.library.confirmMany": {
     one: "Usuń {count} umiejętność",
     few: "Usuń {count} umiejętności",

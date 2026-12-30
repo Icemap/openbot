@@ -2419,7 +2419,7 @@ export const messages = {
   "marketplace.skills.library.toDelete": "สกิลที่จะลบ",
   "marketplace.skills.library.confirmManyTitle": { other: "ลบสกิล {count} รายการไหม" },
   "marketplace.skills.library.confirmManyDescription":
-    "ไม่มีเอเจนต์ใดมีสกิลเหล่านี้ การดำเนินการนี้จะลบสกิลออกจากคลังสกิล และยกเลิกไม่ได้",
+    "การดำเนินการนี้จะลบสกิลเหล่านี้ออกจากคลังสกิล หากแชทเวิร์กโฟลว์มีสกิลใดในนี้ ก็จะเสียสกิลนั้นไปด้วย และยกเลิกไม่ได้",
   "marketplace.skills.library.confirmMany": { other: "ลบสกิล {count} รายการ" },
   "marketplace.notice.agentAdded": "เพิ่ม {name} แล้ว",
   "marketplace.notice.agentUpdated": "อัปเดต {name} แล้ว",

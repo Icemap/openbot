@@ -2895,7 +2895,7 @@ export const messages = {
     other: "{count} Fähigkeiten löschen?",
   },
   "marketplace.skills.library.confirmManyDescription":
-    "Kein Agent hat diese Fähigkeiten. Sie werden aus der Fähigkeiten-Bibliothek gelöscht. Das lässt sich nicht rückgängig machen.",
+    "Diese Fähigkeiten werden aus der Fähigkeiten-Bibliothek gelöscht. Wenn der Workflow-Chat eine davon hat, verliert er sie auch. Das lässt sich nicht rückgängig machen.",
   "marketplace.skills.library.confirmMany": { one: "{count} Fähigkeit löschen", other: "{count} Fähigkeiten löschen" },
   "marketplace.notice.agentAdded": "{name} hinzugefügt.",
   "marketplace.notice.agentUpdated": "{name} aktualisiert.",

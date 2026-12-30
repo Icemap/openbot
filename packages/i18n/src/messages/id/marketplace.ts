@@ -2797,7 +2797,7 @@ export const messages = {
   "marketplace.skills.library.toDelete": "Keahlian yang akan dihapus",
   "marketplace.skills.library.confirmManyTitle": { other: "Hapus {count} keahlian?" },
   "marketplace.skills.library.confirmManyDescription":
-    "Tidak ada agen yang memiliki keahlian ini. Semua keahlian yang dipilih akan dihapus dari pustaka keahlian. Tindakan ini tidak dapat diurungkan.",
+    "Tindakan ini menghapus keahlian ini dari pustaka keahlian. Jika obrolan alur kerja memiliki salah satunya, obrolan itu juga kehilangan keahlian tersebut. Tindakan ini tidak dapat diurungkan.",
   "marketplace.skills.library.confirmMany": { other: "Hapus {count} keahlian" },
   "marketplace.notice.agentAdded": "{name} ditambahkan.",
   "marketplace.notice.agentUpdated": "{name} diperbarui.",

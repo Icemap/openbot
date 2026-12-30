@@ -2936,7 +2936,7 @@ export const messages = {
     other: "Supprimer {count} compétences ?",
   },
   "marketplace.skills.library.confirmManyDescription":
-    "Aucun agent n’a ces compétences. Elles sont supprimées de la bibliothèque de compétences. Cette action est irréversible.",
+    "Ces compétences sont supprimées de la bibliothèque de compétences. Si la discussion du workflow en a une, elle la perd aussi. Cette action est irréversible.",
   "marketplace.skills.library.confirmMany": {
     one: "Supprimer {count} compétence",
     other: "Supprimer {count} compétences",

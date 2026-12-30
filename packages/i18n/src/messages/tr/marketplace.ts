@@ -2734,7 +2734,7 @@ export const messages = {
     other: "{count} beceri silinsin mi?",
   },
   "marketplace.skills.library.confirmManyDescription":
-    "Hiçbir ajanda bu beceriler yok. Bu, onları beceri kitaplığından siler. Geri alınamaz.",
+    "Bu, bu becerileri beceri kitaplığından siler. İş akışı sohbetinde bunlardan biri varsa o da kaybeder. Geri alınamaz.",
   "marketplace.skills.library.confirmMany": {
     one: "{count} beceriyi kaldır",
     other: "{count} beceriyi kaldır",
