@@ -1533,6 +1533,14 @@ function check(name: string, passed: boolean, detail: unknown = null): void {
 }
 
 const MISTRAL_SIGN_IN_PAGE = "https://console.mistral.ai/vibe/sign-in/e2e";
+const MISTRAL_DEVICE_SIGN_IN = {
+  kind: "code",
+  userCode: "BCDFGHJK",
+  verificationUrl: "https://auth.mistral.ai/oauth2/device/verify",
+  verificationUrlComplete: "https://auth.mistral.ai/oauth2/device/verify?user_code=BCDFGHJK",
+  expiresAt: 1,
+} as const;
+let mistralGivesCode = false;
 const GOOGLE_SIGN_IN_PAGE = "https://accounts.google.com/o/oauth2/auth?client_id=e2e";
 
 const ARCHIVED_ADA_MEMORY = {
@@ -5352,7 +5360,11 @@ try {
             if (provider === "antigravity")
               return Effect.succeed({ kind: "paste", verificationUrl: GOOGLE_SIGN_IN_PAGE, expiresAt: 1 });
             if (provider !== "mistral") throw new Error(sourceText("error.provider.noCodeSignIn", { provider }));
-            return Effect.succeed({ kind: "link", verificationUrl: MISTRAL_SIGN_IN_PAGE, expiresAt: 1 });
+            return Effect.succeed(
+              mistralGivesCode
+                ? MISTRAL_DEVICE_SIGN_IN
+                : { kind: "link", verificationUrl: MISTRAL_SIGN_IN_PAGE, expiresAt: 1 },
+            );
           },
           submitProviderCodeLogin: unused("providers.submitProviderCodeLogin"),
           cancelProviderCodeLogin: unused("providers.cancelProviderCodeLogin"),
@@ -17453,6 +17465,14 @@ try {
       "a member gets 403 and starts no Mistral sign-in",
       member.status === 403 && callsOf("startProviderCodeLogin").length === 1,
       summary(member),
+    );
+    mistralGivesCode = true;
+    const device = await call("POST", PROVIDERS_V8_ROUTES.codeLoginStart, { ...v9, json: { provider: "mistral" } });
+    mistralGivesCode = false;
+    check(
+      "a protocol 9 admin gets the Mistral device code, its address and the address with the code",
+      device.status === 200 && isDeepStrictEqual(device.body, MISTRAL_DEVICE_SIGN_IN),
+      summary(device),
     );
   }
 

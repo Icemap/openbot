@@ -148,7 +148,13 @@ import {
   usageWindowResetSince,
 } from "./account-usage";
 import { captureBrowser, signInPageByOpenBot } from "./browser-capture";
-import { CliCodeLoginFailed, type CliCodePrompt, PROMPT_TIMEOUT_MS, startCliCodeLogin } from "./cli-code-login";
+import {
+  CliCodeLoginFailed,
+  type CliCodePrompt,
+  deviceCodePrompt,
+  PROMPT_TIMEOUT_MS,
+  startCliCodeLogin,
+} from "./cli-code-login";
 import { CliLoginFailed, CliLoginFlow, type CliLoginProcess, toCliLoginFailed } from "./cli-login-flow";
 import {
   CodexLoginFlow,
@@ -3649,7 +3655,7 @@ export class ProviderRuntime implements ProviderPort {
         .pipe(toProviderOperationFailed);
     }
     if (codeSignIn.kind === "acp-delegated") {
-      const page = Deferred.makeUnsafe<string>();
+      const prompt = Deferred.makeUnsafe<CliCodePrompt>();
       return yield* this.#cliLogin
         .startCode(
           provider,
@@ -3661,8 +3667,17 @@ export class ProviderRuntime implements ProviderPort {
               methodId: codeSignIn.methodId,
               timeoutMs: codeSignIn.timeoutMs,
               launchProcess: this.#credentials.launchProcess,
-              onSignInUrl: (url) => Deferred.doneUnsafe(page, Effect.succeed(url)),
-            }).pipe(Effect.map(({ child, done }) => linkSignIn(page, child, done))),
+              onSignInUrl: (page, userCode) =>
+                Deferred.doneUnsafe(
+                  prompt,
+                  Effect.succeed(
+                    (userCode ? deviceCodePrompt(page, userCode) : null) ?? {
+                      flow: "link",
+                      verificationUrl: page.href,
+                    },
+                  ),
+                ),
+            }).pipe(Effect.map(({ child, done }) => linkSignIn(prompt, child, done))),
           codeSignIn.timeoutMs,
         )
         .pipe(toProviderOperationFailed);
@@ -7558,18 +7573,18 @@ function capturedLinkSignIn(provider: AgentProvider): boolean {
 }
 
 const startCapturedLinkSignIn = Effect.fnUntraced(function* (cli: AgentCliInfo, command: CliSignInCommand) {
-  const page = Deferred.makeUnsafe<string>();
-  const browser = yield* captureBrowser((url) => {
-    Deferred.doneUnsafe(page, Effect.succeed(url));
+  const prompt = Deferred.makeUnsafe<CliCodePrompt>();
+  const browser = yield* captureBrowser((verificationUrl) => {
+    Deferred.doneUnsafe(prompt, Effect.succeed({ flow: "link", verificationUrl }));
     return Promise.resolve();
   });
   const { child, done } = yield* spawnCliSignIn(cli, command, "global", browser);
   const waiting = yield* Effect.forkScoped(done);
-  return linkSignIn(page, child, Fiber.join(waiting));
+  return linkSignIn(prompt, child, Fiber.join(waiting));
 });
 
 function linkSignIn(
-  page: Deferred.Deferred<string>,
+  prompt: Deferred.Deferred<CliCodePrompt>,
   child: RunningProcess,
   done: CliLoginProcess["done"],
 ): CliLoginProcess {
@@ -7578,7 +7593,7 @@ function linkSignIn(
     child,
     done,
     prompt: Effect.raceFirst(
-      Deferred.await(page).pipe(Effect.map((verificationUrl): CliCodePrompt => ({ flow: "link", verificationUrl }))),
+      Deferred.await(prompt),
       done.pipe(
         Effect.as(null),
         Effect.mapError(

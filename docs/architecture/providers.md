@@ -3066,11 +3066,13 @@ has no `127.0.0.1` callback and no device code (`localCodeSignIn: null`). A clie
 `_meta["browser-auth-delegated"]` at `initialize` also gets `browser-auth-delegated`: its `start`
 gives the page and opens no browser, and its `complete` polls Mistral until the user finishes there.
 That is the code sign-in of a joined server (`acp-delegated` in `provider-drivers.ts`): the host gives
-the page as a `link` on the released providers-v8 `codeLoginStart`, and a client offers it only on a
+the page on the released providers-v8 `codeLoginStart`, and a client offers it only on a
 host with `mistral-code-sign-in-v1`. Vibe 3.2.2 signs in with OIDC. On a host with a display (a
 server runs OpenBot on Xvfb), its automatic choice gives a page that returns to
 `http://127.0.0.1:8766/callback` on the host, which the user's device cannot open (#28165). So this
 sign-in sets `VIBE_CLI_OIDC_FLOW=device`: the page is Mistral's device page with the code filled in.
+Mistral asks the user to compare that code, and asks for it when the address has no code. So the reply
+is a `code` with the `userCode` that Vibe gives (#45053), and a `link` only when Vibe gives no code.
 Vibe 3.2.1 and earlier use OIDC only when `VIBE_CLI_OIDC_ENABLED` is on, so by default they keep the
 console page and the variable changes nothing. That
 sign-in saves an API key in the system keychain (`ai.mistral.vibe`, `MISTRAL_API_KEY`), or in
