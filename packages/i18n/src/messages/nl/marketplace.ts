@@ -2777,7 +2777,7 @@ export const messages = {
     "Verwijdert deze vaardigheid uit de vaardighedenbibliotheek. Agents die haar hebben, verliezen haar ook.",
   "marketplace.skills.library.confirmTitle": '"{name}" verwijderen?',
   "marketplace.skills.library.confirmDescription":
-    "De vaardigheid wordt uit de vaardighedenbibliotheek verwijderd. Dit kun je niet ongedaan maken.",
+    "De vaardigheid wordt uit de vaardighedenbibliotheek verwijderd. Als de workflowchat haar heeft, raakt die haar ook kwijt. Dit kun je niet ongedaan maken.",
   "marketplace.skills.library.confirm": "Vaardigheid verwijderen",
   "marketplace.skills.library.removedFrom": {
     one: "Verwijderd bij {count} agent",

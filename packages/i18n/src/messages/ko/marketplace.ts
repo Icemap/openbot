@@ -2450,7 +2450,8 @@ export const messages = {
   "marketplace.skills.library.deleteDescription":
     "이 스킬을 스킬 라이브러리에서 삭제해요. 이 스킬이 있는 에이전트에서도 없어져요.",
   "marketplace.skills.library.confirmTitle": "'{name}'을(를) 삭제할까요?",
-  "marketplace.skills.library.confirmDescription": "스킬 라이브러리에서 스킬을 삭제해요. 되돌릴 수 없어요.",
+  "marketplace.skills.library.confirmDescription":
+    "스킬 라이브러리에서 스킬을 삭제해요. 워크플로 채팅에 있으면 거기에서도 삭제돼요. 되돌릴 수 없어요.",
   "marketplace.skills.library.confirm": "스킬 삭제",
   "marketplace.skills.library.removedFrom": { other: "에이전트 {count}개에서 제거" },
   "marketplace.skills.library.unused": "어떤 에이전트에도 없음",

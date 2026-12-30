@@ -2612,7 +2612,8 @@ export const messages = {
   "marketplace.skills.library.deleteDescription":
     "يحذف هذه المهارة من مكتبة المهارات. ويفقدها أيضًا الوكلاء الذين يملكونها.",
   "marketplace.skills.library.confirmTitle": "حذف «{name}»؟",
-  "marketplace.skills.library.confirmDescription": "يحذف هذا المهارة من مكتبة المهارات. لا يمكن التراجع عن ذلك.",
+  "marketplace.skills.library.confirmDescription":
+    "يحذف هذا المهارة من مكتبة المهارات. إذا كانت دردشة سير العمل تملكها، فستفقدها أيضًا. لا يمكن التراجع عن ذلك.",
   "marketplace.skills.library.confirm": "حذف المهارة",
   "marketplace.skills.library.removedFrom": {
     zero: "لن تُزال من أي وكيل",

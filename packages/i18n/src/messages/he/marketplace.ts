@@ -2407,7 +2407,8 @@ export const messages = {
   "marketplace.skills.library.deleteDescription":
     "מוחק את המיומנות הזו מספריית המיומנויות. סוכנים שיש להם אותה יאבדו אותה גם כן.",
   "marketplace.skills.library.confirmTitle": "למחוק את ״{name}״?",
-  "marketplace.skills.library.confirmDescription": "פעולה זו מוחקת את המיומנות מספריית המיומנויות. אי אפשר לבטל אותה.",
+  "marketplace.skills.library.confirmDescription":
+    "פעולה זו מוחקת את המיומנות מספריית המיומנויות. אם היא קיימת בצ'אט תהליך העבודה, גם הוא יאבד אותה. אי אפשר לבטל אותה.",
   "marketplace.skills.library.confirm": "מחיקת מיומנות",
   "marketplace.skills.library.removedFrom": {
     one: "תוסר מסוכן {count}",

@@ -2847,7 +2847,7 @@ export const messages = {
     "Elimina esta habilidad de la biblioteca de habilidades. Los agentes que la tienen también la pierden.",
   "marketplace.skills.library.confirmTitle": '¿Eliminar "{name}"?',
   "marketplace.skills.library.confirmDescription":
-    "Esto elimina la habilidad de la biblioteca de habilidades. No se puede deshacer.",
+    "Esto elimina la habilidad de la biblioteca de habilidades. Si el chat del flujo de trabajo la tiene, también la pierde. No se puede deshacer.",
   "marketplace.skills.library.confirm": "Eliminar habilidad",
   "marketplace.skills.library.removedFrom": { one: "Se quita de {count} agente", other: "Se quita de {count} agentes" },
   "marketplace.skills.library.unused": "En ningún agente",

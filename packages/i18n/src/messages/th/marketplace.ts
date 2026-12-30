@@ -2409,7 +2409,8 @@ export const messages = {
   "marketplace.skills.library.deleteTitle": "ลบออกจากคลัง",
   "marketplace.skills.library.deleteDescription": "ลบสกิลนี้ออกจากคลังสกิล เอเจนต์ที่มีสกิลนี้จะไม่มีสกิลนี้อีก",
   "marketplace.skills.library.confirmTitle": 'ลบ "{name}" ไหม',
-  "marketplace.skills.library.confirmDescription": "การดำเนินการนี้จะลบสกิลออกจากคลังสกิล และยกเลิกไม่ได้",
+  "marketplace.skills.library.confirmDescription":
+    "การดำเนินการนี้จะลบสกิลออกจากคลังสกิล หากแชทเวิร์กโฟลว์มีสกิลนี้ ก็จะเสียสกิลนี้ไปด้วย และยกเลิกไม่ได้",
   "marketplace.skills.library.confirm": "ลบสกิล",
   "marketplace.skills.library.removedFrom": { other: "นำออกจากเอเจนต์ {count} ตัว" },
   "marketplace.skills.library.unused": "ไม่อยู่ในเอเจนต์ใด",
