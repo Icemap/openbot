@@ -177,6 +177,7 @@ import { PiAgentClient } from "./pi-client";
 import {
   antigravityStatePaths,
   COPILOT_CONFINED_ENV,
+  canConfineProcesses,
   clineStatePaths,
   codexHomeDirectory,
   confineSpawnTarget,
@@ -652,6 +653,26 @@ export function agentEnvironmentFor(context: ProviderClientContext, agentId: str
   const { agentEnvironment } = context;
   if (!agentEnvironment) return context;
   return { ...context, agentEnvironment: (inherited, gitConfig) => agentEnvironment(inherited, gitConfig, agentId) };
+}
+
+const XCODE_SETTINGS_VARIABLE = "XCODE_XCCONFIG_FILE";
+
+export function confinedProcessContext(
+  context: ProviderClientContext,
+  confinement: ProcessConfinement | undefined,
+): ProviderClientContext {
+  const { agentEnvironment, agentRuntimeDirectory } = context;
+  if (!confinement || !agentRuntimeDirectory || !canConfineProcesses()) return context;
+  const settingsFile = join(agentRuntimeDirectory, "xcode", "workspace-only.xcconfig");
+  return {
+    ...context,
+    agentEnvironment: (inherited, gitConfig, agentId) => {
+      const environment = agentEnvironment?.(inherited, gitConfig, agentId) ?? {};
+      return XCODE_SETTINGS_VARIABLE in { ...(inherited ?? process.env), ...environment }
+        ? environment
+        : { ...environment, [XCODE_SETTINGS_VARIABLE]: settingsFile };
+    },
+  };
 }
 
 const CODEX_ADDRESS_VARIABLE = "OPENAI_BASE_URL";

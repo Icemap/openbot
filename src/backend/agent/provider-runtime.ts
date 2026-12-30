@@ -124,6 +124,7 @@ import {
   agentEnvironmentFor,
   antigravityTemp,
   BUILT_IN_PROVIDER_DRIVERS,
+  confinedProcessContext,
   isKeyAccountSupport,
   KIMI_ENV,
   type ProviderClientContext,
@@ -1648,7 +1649,12 @@ export class ProviderRuntime implements ProviderPort {
       mcpServers: () => [],
       ...(accountEnvironment ? { accountEnvironment } : {}),
     };
-    return requireProviderDriver(provider).createClient(cli, this.#requestTimeoutMs, context, confinement);
+    return requireProviderDriver(provider).createClient(
+      cli,
+      this.#requestTimeoutMs,
+      confinedProcessContext(context, confinement),
+      confinement,
+    );
   }
 
   #sideClient(provider: AgentProvider, accountId: string | undefined, purpose: "profile" | "media"): AgentClient {
@@ -5485,7 +5491,10 @@ export class ProviderRuntime implements ProviderPort {
             : driver.createClient(
                 cli,
                 this.#requestTimeoutMs,
-                accountEnvironment ? { ...credentials, accountEnvironment } : credentials,
+                confinedProcessContext(
+                  accountEnvironment ? { ...credentials, accountEnvironment } : credentials,
+                  confinement,
+                ),
                 confinement,
               ),
         ),
