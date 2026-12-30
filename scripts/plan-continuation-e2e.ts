@@ -8958,12 +8958,17 @@ try {
           })),
           { name: "asks to go on", answer: goesOn, verdict: { verdict: "done" }, waits: false },
           { name: "no question", answer: asks.replace("?", "."), verdict: { verdict: "done" }, waits: false },
-          {
-            name: "text after the question",
-            answer: asks.replace("?", "? It takes 5 minutes. Here are the options:"),
-            verdict: { verdict: "done", waitsForUser: false },
+          ...[
+            ["text after the question", "It takes 5 minutes. Here are the options:"],
+            ["options that start with no", "Non-destructive options:"],
+            ["yes and no as options", "(yes, no)"],
+            ["answered second question", "Is it reversible? Yes. Options:"],
+          ].map(([name = "", text = ""]) => ({
+            name,
+            answer: asks.replace("?", `? ${text}`),
+            verdict: { verdict: "done" as const, waitsForUser: false },
             waits: true,
-          },
+          })),
           ...[
             ["address with a query", "Fetched https://api.example.com/items?page=1:"],
             ["optional field in code", "I made `name?: string` optional in:"],

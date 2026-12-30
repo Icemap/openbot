@@ -53,8 +53,12 @@ const ASKS_TO_CONTINUE = new RegExp(
 );
 const CODE = /^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[^\n]*$|`[^`\n]+`/gmu;
 const ENDS_QUESTION = /[?？](?=[!！"'”’»)\]）」』]*(?:\s|$|\P{ASCII}|[:：]\s*$))/gu;
-const ANSWERS_YES_OR_NO =
-  /^[^\p{L}]*(?:yes|yep|no|nope|sim|não|sí|oui|non|ja|nein|nee|tak|nie|да|нет|はい|いいえ|是的?|不是|没有|네|아니요)\s*(?:[-–—.,:;!。、，：；！]|$)/iu;
+const YES_OR_NO =
+  "(?:yes|yep|no|nope|sim|não|sí|oui|non|ja|nein|nee|tak|nie|да|нет|はい|いいえ|是的?|不是|没有|네|아니요)";
+const ANSWERS_YES_OR_NO = new RegExp(
+  String.raw`^[^\p{L}]*${YES_OR_NO}(?:\s+[-–—]\s|\s*(?:[–—.,:;!。、，：；！]|$))(?!.*(?<!\p{L})${YES_OR_NO}(?!\p{L}))`,
+  "iu",
+);
 const SENTENCE_CHAR = String.raw`(?:[^.!?\n]|\.(?=\S))`;
 const NOT_WAITING = String.raw`(?!${SENTENCE_CHAR}*\b(?:(?:if|when|once|after|unless|until|as\s+soon\s+as)\s+(?:you|your)|get\s+back|once\s+approved|(?:your|the\s+user['’]s)\s+(?:approval|confirmation|permission)|later|tomorrow|next\s+(?:week|month|time)|back\s+in)\b)`;
 const NAMES_NEXT_STEP = new RegExp(
@@ -506,9 +510,12 @@ function withoutMarkup(text: string): string {
 export function asksAboveClosingList(answer: string | undefined): boolean {
   const { questionBeforeList } = closingParts(withoutMarkup((answer ?? "").replace(CODE, "code")));
   const line = questionBeforeList ?? "";
-  const mark = [...line.matchAll(ENDS_QUESTION)].at(-1)?.index;
-  if (mark === undefined) return false;
-  return !ASKS_TO_CONTINUE.test(line.slice(0, mark + 1)) && !ANSWERS_YES_OR_NO.test(line.slice(mark + 1));
+  const marks = [...line.matchAll(ENDS_QUESTION)].map(({ index }) => index + 1);
+  return marks.some(
+    (mark, at) =>
+      !ASKS_TO_CONTINUE.test(line.slice(marks[at - 1] ?? 0, mark).trim()) &&
+      !ANSWERS_YES_OR_NO.test(line.slice(mark, marks[at + 1])),
+  );
 }
 
 export function leavesWorkUndone(answer: string | undefined): boolean {
