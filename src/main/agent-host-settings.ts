@@ -24,6 +24,7 @@ import {
   agentMemoryAppHasAuthHeader,
   agentMemoryAppOwnsUrl,
   agentMemoryAppServerId,
+  agentMemoryAppSupportsBankId,
   agentMemoryAppUsesSelfHosted,
   agentMemoryChoice,
   agentNewChatAllowed,
@@ -308,7 +309,11 @@ export function createAgentHostSettings({
       .updateAgent({
         agentId,
         memory: true,
-        memorySource: { app: memory, mcpServerId: id, ...(memory === "hindsight" && bankId ? { bankId } : {}) },
+        memorySource: {
+          app: memory,
+          mcpServerId: id,
+          ...(agentMemoryAppSupportsBankId(memory) && bankId ? { bankId } : {}),
+        },
       })
       .pipe(toAgentHostSettingsFailure);
     yield* removeOldMemoryApp(agentId, before, id);
