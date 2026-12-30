@@ -2467,9 +2467,9 @@ When the request itself says to stop there and ask, "done" is a correct verdict,
 show the wait. The answer never stops a plan against a "continue" verdict.
 When this check is off, fails, or gives no "continue" verdict and no wait, a question directly above the list that closes
 the answer counts as a wait (`asksAboveClosingList`, #45134). The wait is saved, so the later steps go on after the
-user's answer. A question that only asks to go on ("Shall I continue?") does not count. A "?" inside a
-web address does not count. `waitsForUser` does not
-include this case: that path skips the plan check and saves no wait.
+user's answer. A question that only asks to go on ("Shall I continue?") does not count, and neither does a "?" in
+code or a web address, or a question that the reply answers with yes or no. `waitsForUser` does not include this case:
+that path skips the plan check and saves no wait.
 While a teammate, a thread, a subagent, a channel or a workflow run still works on an earlier request of the chat, this
 check also asks what the plan step that would continue needs, and who gives it (`stepNeedsFrom`). An answered status
 question is "done", so the verdict alone does not show that the step waits. "running" or "user" (some models call a
