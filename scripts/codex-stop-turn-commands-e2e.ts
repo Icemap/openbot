@@ -149,7 +149,14 @@ const endTurn = (threadId, turnId, status) => ({ method: "turn/completed", param
       }
       const tag = text.includes("Render the video.") ? "render" : text.includes("Encode the clip.") ? "encode" : "mix";
       held.set(turnId, { threadId, late: text.includes("Mix the audio.") });
-      return send(...opening, startCommand(threadId, turnId, tag + "-job", true), startCommand(threadId, turnId, tag + "-child", false));
+      const early = { type: "agentMessage", id: "message-" + turnId, text: "The clip is ready.", phase: "final_answer" };
+      const answered = text.includes("Answer before it ends.") ? [{ method: "item/completed", params: { threadId, turnId, item: early } }] : [];
+      return send(...opening, ...answered, startCommand(threadId, turnId, tag + "-job", true), startCommand(threadId, turnId, tag + "-child", false));
+    }
+    case "turn/steer": {
+      const { threadId, expectedTurnId: turnId } = params;
+      const user = { type: "userMessage", id: "steer-" + message.id, clientId: params.clientUserMessageId, content: params.input };
+      return send({ id: message.id, result: { turnId } }, { method: "item/started", params: { threadId, turnId, item: user } }, { method: "item/completed", params: { threadId, turnId, item: user } });
     }
     case "turn/interrupt": {
       reply(message, {});
@@ -406,6 +413,10 @@ async function stopResult(from: number): Promise<{ cancelledMessages: number; an
   return { cancelledMessages: Number(count ?? 0), answer };
 }
 
+function stoppedThreads(answer: string): string | null {
+  return /stoppedThreads\\":(\[.*?\])/.exec(answer)?.[1]?.replaceAll('\\"', '"') ?? null;
+}
+
 try {
   await runCauseEffect(agents.initialize());
 
@@ -640,7 +651,9 @@ try {
           !threadMessages.has(delivery.messageId),
       ),
   );
-  await runCauseEffect(agents.sendMessage({ agentId: narrator, text: "Keep the captions.", taskId }));
+  const keptMessage = await runCauseEffect(
+    agents.sendMessage({ agentId: narrator, text: "Keep the captions.", taskId }),
+  );
   const userThread = await runCauseEffect(agents.startTask({ agentId: narrator, text: "Render the video." }));
   await waitFor("narrator: the user's thread runs", () => mailbox.taskBusy(narrator, userThread.id));
   const userThreadQuestion = await runCauseEffect(
@@ -663,22 +676,85 @@ try {
     userThread.id,
     "director: the answer did not go to the user's thread",
   );
-  const threadStop = await stopResult(await askToStop(director, narrator));
+  const outsiderStop = await stopResult(await askToStop(outsider, narrator));
+  assert.ok(!outsiderStop.answer.includes("stoppedThreads"), `outsider: stopped a thread: ${outsiderStop.answer}`);
+  assert.equal(deliveryStatus(startDelivery), "running", "outsider: the director's thread changed");
+
+  const threadStopFrom = await askToStop(director, narrator);
+  const threadStop = await stopResult(threadStopFrom);
   assert.equal(threadStop.cancelledMessages, 2, `director: wrong number of thread requests: ${threadStop.answer}`);
   for (const messageId of threadMessages)
     assert.equal(deliveryStatus(deliveryOf(narrator, messageId)), "cancelled", "director: a thread request stayed");
-  assert.equal(deliveryStatus(startDelivery), "running", "director: the running thread changed");
-  assert.equal(deliveryStatus(directorAnswer.id), "queued", "director: the stop cancelled its answer");
+  assert.equal(deliveryStatus(startDelivery), "interrupted", `director: the thread still runs: ${threadStop.answer}`);
+  assert.equal(stoppedThreads(threadStop.answer), JSON.stringify([{ title: "Clip", lastAnswer: null }]));
+  assert.match(threadStop.answer, /runningTasks\\":1/, "director: the user's thread is not in the answer");
+  await waitFor("director: the thread's commands end", () => terminatedCommands(threadStopFrom).length === 2);
+  assert.deepEqual(terminatedCommands(threadStopFrom), ["encode-child", "encode-job"]);
+  assert.ok(mailbox.taskBusy(narrator, userThread.id), "director: the stop ended the user's thread");
   assert.equal(
     deliveryStatus(deliveryOf(narrator, userThreadAnswer)),
     "queued",
     "director: the stop cancelled its answer to the user's thread",
   );
-  assert.ok(
-    mailbox.queuedTaskMessages(narrator, taskId).some(({ text }) => text === "Keep the captions."),
-    "director: the user's thread message did not stay",
+  await waitFor(
+    "narrator: the other messages of the thread run after the stop",
+    () => deliveryStatus(directorAnswer.id) === "completed" && !mailbox.taskBusy(narrator, taskId),
   );
-  report.starts.push({ name: "agent stop of requests that wait in a thread", ...threadStop });
+  assert.equal(
+    deliveryStatus(keptMessage.deliveries[0]?.id ?? ""),
+    "completed",
+    "director: the user's thread message did not run",
+  );
+  report.starts.push({ name: "agent stop of a thread and its waiting requests", ...threadStop });
+
+  const answeredStart = await sendThreadMessage(director, {
+    recipientAgentIds,
+    text: "Encode the clip. Answer before it ends.",
+    newThreadTitle: "Answered",
+  });
+  const answeredDelivery = deliveryOf(narrator, answeredStart);
+  await waitFor("narrator: the answered thread runs", () => deliveryStatus(answeredDelivery) === "running");
+  const sharedStart = await sendThreadMessage(director, {
+    recipientAgentIds,
+    text: "Encode the clip.",
+    newThreadTitle: "Shared",
+  });
+  const sharedDelivery = deliveryOf(narrator, sharedStart);
+  await waitFor("narrator: the shared thread runs", () => deliveryStatus(sharedDelivery) === "running");
+  const sharedTaskId = mailbox.taskIdForDelivery(sharedDelivery);
+  assert.ok(sharedTaskId, "narrator: the shared request did not start a thread");
+  const joined = await runCauseEffect(
+    agents.sendMessage({ agentId: narrator, text: "Keep the sound.", taskId: sharedTaskId }),
+  );
+  const joinedDelivery = joined.deliveries[0]?.id ?? "";
+  const expectedTurnId = mailbox.getDelivery(sharedDelivery)?.delivery.turnId;
+  assert.ok(expectedTurnId, "narrator: the shared thread has no turn");
+  await runCauseEffect(agents.steerQueuedMessage({ agentId: narrator, deliveryId: joinedDelivery, expectedTurnId }));
+  await waitFor("narrator: the user joins the shared thread", () => deliveryStatus(joinedDelivery) === "running");
+  const answeredStop = await stopResult(await askToStop(director, narrator));
+  assert.equal(
+    stoppedThreads(answeredStop.answer),
+    JSON.stringify([{ title: "Answered", lastAnswer: "The clip is ready." }]),
+  );
+  assert.equal(deliveryStatus(answeredDelivery), "interrupted", "director: the answered thread still runs");
+  assert.equal(deliveryStatus(sharedDelivery), "running", "director: the stop ended a thread that the user joined");
+  report.starts.push({ name: "agent stop of a thread with an answer", ...answeredStop });
+
+  const heldRequest = await sendThreadMessage(outsider, {
+    recipientAgentIds,
+    text: "Encode the clip.",
+    newThreadTitle: "Outside",
+  });
+  await waitFor(
+    "narrator: the outsider's thread runs",
+    () => deliveryStatus(deliveryOf(narrator, heldRequest)) === "running",
+  );
+  await runCauseEffect(agents.sendMessage({ agentId: narrator, text: "Mix the audio." }));
+  await waitFor("narrator: the user's main turn runs", () => activeTurn(narrator));
+  const busyStop = await stopResult(await askToStop(outsider, narrator));
+  assert.equal(stoppedThreads(busyStop.answer), JSON.stringify([{ title: "Outside", lastAnswer: null }]));
+  assert.ok(await activeTurn(narrator), "outsider: the stop ended the user's main turn");
+  report.starts.push({ name: "agent stop of a thread while the user's main turn runs", ...busyStop });
   report.passed = true;
 } catch (error) {
   report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);

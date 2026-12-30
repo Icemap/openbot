@@ -2638,7 +2638,12 @@ refuses the caller itself, a channel turn, and a turn that any delivery other th
 started, so an agent cannot stop work from the user, a routine, or another agent. It cancels the
 caller's queued requests to the target, in its main chat and in its threads
 (`MailboxStore.queuedRequestIdsFrom`), before it sends `turn/interrupt`, because the interrupted
-turn drains the queue as it completes. It does not stop a thread that starts or runs.
+turn drains the queue as it completes. It also stops each running thread that the caller started in the target,
+with its commands, when all deliveries of the running turn come from the caller (#45214). It checks this again just
+before the stop, and it does this also when it refuses to stop the main chat or a channel turn. It waits for a thread
+that still starts. `stoppedThreads` gives the title and the redacted last answer of each thread that ended, because an agent
+stop sends no result and no note to the caller. A thread that the user, a routine or another agent started, or whose
+running turn also has a message from them, goes on and stays in `runningTasks`.
 When the target is still starting a turn, it cancels them before it waits for the start, and again
 after the wait, because a start that fails puts its request back in the queue. It keeps the caller's
 answers, because the target can hold them (see below). The stop sends no message and starts no turn, so the target is idle after it, unless

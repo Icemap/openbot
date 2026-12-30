@@ -1223,8 +1223,8 @@ export class DrainScheduler {
     return completions.length > 0 ? Effect.all(completions, { discard: true }) : undefined;
   }
 
-  mainLaneTaskFor(agentId: string): Effect.Effect<void, DeliveryStartFailed> | undefined {
-    const completion = this.#drainTasks.get(laneKey(mainLane(agentId)));
+  laneTaskFor(agentId: string, taskId: string | null): Effect.Effect<void, DeliveryStartFailed> | undefined {
+    const completion = this.#drainTasks.get(laneKey({ agentId, taskId }));
     return completion ? Deferred.await(completion) : undefined;
   }
 
