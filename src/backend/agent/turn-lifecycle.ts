@@ -7820,6 +7820,13 @@ export class TurnLifecycle {
     );
   }
 
+  #activeSessionOf(agentId: string, threadId: string | null) {
+    const saved = this.#store.get(agentId);
+    if (!saved || threadId === null || !this.#conversation.isTaskThread(threadId))
+      return this.#store.activeProviderSession(agentId);
+    return this.#store.database.activeProviderSession(threadId, this.#hooks.threadAgent(saved, threadId).provider);
+  }
+
   readonly settleOrphanedTurn = Effect.fn("TurnLifecycle.settleOrphanedTurn")(function* (
     this: TurnLifecycle,
     agentId: string,
@@ -7836,7 +7843,7 @@ export class TurnLifecycle {
     this.#releaseQuietAnswers(turnId);
     const running = this.#runningTurns.get(turnId);
     const runningThreadId = running?.threadId ?? threadId;
-    const stoppedSession = running?.threadId ?? this.#store.activeProviderSession(agentId)?.externalSessionId;
+    const stoppedSession = running?.threadId ?? this.#activeSessionOf(agentId, threadId)?.externalSessionId;
     if (stoppedSession && this.isStoppedByAgent(turnId)) this.#keepStopNote(agentId, stoppedSession, turnId, terminal);
     if (running) this.#keepTurnTiming(turnId, running);
     this.#showKeptSafetyBlock(agentId, runningThreadId, turnId);

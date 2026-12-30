@@ -344,6 +344,21 @@ try {
   report.threadStop = { answer: threadStop, request: deliveryStatus(threadDelivery) };
   assert.ok(threadStop.includes("Lost thread"), `interrupt_agent did not stop the stale thread: ${threadStop}`);
   assert.equal(report.threadStop.request, "interrupted", "interrupt_agent ends the stale thread.");
+  const threadId = mailbox.taskIdForDelivery(threadDelivery);
+  assert.ok(threadId, "The stale request runs in a thread.");
+  const notesAfterThreadStop = startedTurns.length;
+  await runCauseEffect(agents.sendMessage({ agentId: agent.id, text: "A message in the main chat." }));
+  await runCauseEffect(agents.sendMessage({ agentId: agent.id, text: "A message in the thread.", taskId: threadId }));
+  const noteFor = (text: string) =>
+    waitForProvider(
+      `the turn for: ${text}`,
+      () => startedTurns.slice(notesAfterThreadStop).find(({ input }) => input.includes(text)),
+      20_000,
+    );
+  assert.equal((await noteFor("A message in the main chat.")).stopNote, null, "The main chat gets no stop note.");
+  const threadNote = (await noteFor("A message in the thread.")).stopNote;
+  assert.ok(threadNote?.includes("It waits."), "The stopped thread gets the stop note.");
+  await waitForProvider("the agent to be idle after the thread stop", () => idle(agent.id), 20_000);
 
   const accessCase = async (
     name: string,
