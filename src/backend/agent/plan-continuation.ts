@@ -466,7 +466,7 @@ function leavesChineseWorkUndone(sentence: string): boolean {
 interface ClosingParts {
   earlier: string[];
   closing: string[];
-  asksBeforeList: boolean;
+  questionBeforeList: string | null;
 }
 
 function closingParts(plain: string): ClosingParts {
@@ -491,23 +491,27 @@ function closingParts(plain: string): ClosingParts {
   return {
     earlier: sentences.slice(0, -1),
     closing: [...sentences.slice(-1), ...items, ...introduced],
-    asksBeforeList: items.length > 0 && /[?？]/u.test(intro ?? ""),
+    questionBeforeList: intro !== undefined && items.length > 0 && /[?？]/u.test(intro) ? intro.trim() : null,
   };
+}
+
+function withoutMarkup(text: string): string {
+  return text.replace(/^(\s*)\*\s+/gmu, "$1- ").replace(/[*_`>#¡]/g, "");
+}
+
+export function asksAboveClosingList(answer: string | undefined): boolean {
+  const { questionBeforeList } = closingParts(withoutMarkup(answer ?? ""));
+  return questionBeforeList !== null && !ASKS_TO_CONTINUE.test(questionBeforeList);
 }
 
 export function leavesWorkUndone(answer: string | undefined): boolean {
   const text = answer?.trim() ?? "";
   if (text.length === 0 || text.length > UNDONE_WORK_ANSWER_MAX) return false;
-  const plain = text
-    .replace(/^(\s*)\*\s+/gmu, "$1- ")
-    .replace(/[*_`>#¡]/g, "")
-    .replace(FUTURE_CHECK_IN, "")
-    .trimEnd()
-    .replace(NOTHING_FROM_USER, "");
+  const plain = withoutMarkup(text).replace(FUTURE_CHECK_IN, "").trimEnd().replace(NOTHING_FROM_USER, "");
   if (REPORTS_BLOCK.test(plain)) return true;
   if (waitsForUser(answer)) return false;
-  const { earlier, closing, asksBeforeList } = closingParts(plain);
-  if (asksBeforeList) return false;
+  const { earlier, closing, questionBeforeList } = closingParts(plain);
+  if (questionBeforeList !== null) return false;
   const sentences = [...earlier, ...closing];
   if (
     !JAPANESE_KANA.test(plain) &&

@@ -169,6 +169,7 @@ import {
 } from "./next-step-note";
 import { isNoUpdateCallText, mayBecomeNoUpdateCallText } from "./no-update-call-text";
 import {
+  asksAboveClosingList,
   asksOnlyForAnswer,
   continuationPlan,
   earlierPlanOf,
@@ -898,7 +899,7 @@ function keepBounded<V>(map: Map<string, V>, key: string, value: V): void {
 
 type FinishCheckOutcome =
   | { kind: "gap"; gap: string }
-  | { kind: "noVerdict"; openWork?: readonly string[] }
+  | { kind: "noVerdict"; openWork?: readonly string[]; saysContinue?: true }
   | { kind: "ends" | "waitsForUser" };
 
 const CHECK_ENDS: FinishCheckOutcome = { kind: "ends" };
@@ -2577,6 +2578,7 @@ export class TurnLifecycle {
             return {
               kind: "noVerdict",
               openWork: [...openSteps.map(redact), finishCheckGap(result)].filter((work) => work !== null),
+              ...(result.verdict === "continue" ? { saysContinue: true as const } : {}),
             };
         }
         if (result.verdict === "continue" && result.otherSubject === true) {
@@ -7270,9 +7272,17 @@ export class TurnLifecycle {
               () => running !== undefined && this.#hooks.nextTurnWaits(running.client, threadId, turnId),
             )
           : NO_VERDICT;
-      if (checked.kind === "waitsForUser") yield* this.#rememberPlanWait(agentId, deliveries);
-      const considered =
-        proposed?.kind !== "check" ? proposed : this.#continuationAfterCheck(agentId, laneTaskId, checked);
+      const planUndecided =
+        proposed?.kind === "check"
+          ? proposed.replaces === "plan" && checked.kind === "noVerdict" && checked.saysContinue !== true
+          : proposed?.kind === "plan" || proposed?.kind === "stopped";
+      const planWaits = checked.kind === "waitsForUser" || (planUndecided && asksAboveClosingList(consideredAnswer));
+      if (planWaits) yield* this.#rememberPlanWait(agentId, deliveries);
+      const considered = planWaits
+        ? null
+        : proposed?.kind !== "check"
+          ? proposed
+          : this.#continuationAfterCheck(agentId, laneTaskId, checked);
       const acknowledged =
         mayContinueAlone &&
         !taskStarted &&

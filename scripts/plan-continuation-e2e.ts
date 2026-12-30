@@ -8929,6 +8929,89 @@ try {
     return { turns: run.turns.length, report: run.chat };
   });
 
+  for (const finishCheck of [true, false])
+    await check(
+      `an open plan waits at a question above a list when the finish check is ${finishCheck ? "not clear" : "off"}`,
+      async () => {
+        const dataPath = join(root, finishCheck ? "options-checked" : "options-unchecked");
+        const restart = async () => {
+          await runCauseEffect(current.service.stop());
+          current.database.close();
+          current = openService(dataPath, null, finishCheck);
+          await runCauseEffect(current.service.initialize());
+        };
+        await restart();
+        const agent = await createAgent(finishCheck ? "Optionschecked" : "Optionsunchecked");
+        const asks = "Can I apply the migration?\n\n- Only the test table: 40 rows\n- All tables: 9000 rows";
+        const goesOn = "Shall I continue?\n\n- Apply the migration\n- Verify the rows";
+        const unclear: Verdict[] = finishCheck
+          ? [{ verdict: "done", waitsForUser: false }, "I cannot tell."]
+          : [{ verdict: "done" }];
+        const cases: { name: string; answer: string; verdict: Verdict; waits: boolean; idle?: boolean }[] = [
+          ...unclear.map((verdict, index) => ({ name: `asks ${index}`, answer: asks, verdict, waits: true })),
+          ...unclear.map((verdict, index) => ({
+            name: `asks again ${index}`,
+            answer: asks,
+            verdict,
+            waits: true,
+            idle: true,
+          })),
+          { name: "asks to go on", answer: goesOn, verdict: { verdict: "done" }, waits: false },
+          { name: "no question", answer: asks.replace("?", "."), verdict: { verdict: "done" }, waits: false },
+          { name: "text below", answer: `${asks}\n\nStep 1 is ready.`, verdict: { verdict: "done" }, waits: false },
+          ...(finishCheck
+            ? [{ name: "continue", answer: asks, verdict: { verdict: "continue" as const }, waits: false }]
+            : []),
+        ];
+        for (const { name, answer, verdict, waits, idle } of cases) {
+          const mark = loggedTurns().length;
+          const lines = continuationLines(agent.id).length;
+          const key = `${name}, ${finishCheck}`;
+          const steps = (second: StepStatus, third: StepStatus): FakeTurn["steps"] => [
+            [`Prepare: ${key}`, "completed"],
+            [`Apply: ${key}`, second],
+            [`Verify: ${key}`, third],
+          ];
+          const answered = typeof verdict === "string" ? `${verdict} ${key}` : { ...verdict, missing: key };
+          const first: Verdict[] = idle ? [{ verdict: "continue", missing: `Go on: ${key}` }] : [];
+          const id = await send(
+            agent.id,
+            `Migrate: ${key}. ${verdicts(...first, answered)} ${plan(
+              ...(idle ? [{ steps: steps("pending", "pending"), commands: [key], answer: "Step 1 is ready." }] : []),
+              { steps: steps("pending", "pending"), answer },
+              ...(waits ? [] : [{ steps: steps("completed", "completed"), answer: "The migration is verified." }]),
+            )}`,
+          );
+          assert.equal(await settled(id), "completed");
+          const notes = idle ? [false, true] : [false];
+          assert.deepEqual(
+            turnsSince(mark).map((turn) => turn.note),
+            waits ? notes : [...notes, true],
+            `${key}: the turns.`,
+          );
+          assert.equal(continuationLines(agent.id).length - lines, waits ? notes.length - 1 : 1, `${key}: the lines.`);
+          assert.equal(stopLines(agent.id).length, 0, `${key}: no stop line shows.`);
+          if (!waits) continue;
+          if (name === "asks 0") await restart();
+          const replied = loggedTurns().length;
+          const reply = await send(
+            agent.id,
+            `Only the test table: ${key}. ${verdicts({ verdict: "done", missing: `replied ${key}` })} ${plan(
+              { steps: steps("completed", "pending"), answer: "The migration is applied." },
+              { steps: steps("completed", "completed"), answer: "The migration is verified." },
+            )}`,
+          );
+          assert.equal(await settled(reply), "completed");
+          assert.deepEqual(
+            turnsSince(replied).map((turn) => turn.note),
+            [false, true],
+            `${key}: the later step goes on after the answer.`,
+          );
+        }
+        return { cases: cases.map(({ name, waits }) => ({ name, waits })) };
+      },
+    );
+
   report.passed = true;
 } catch (error) {
   report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);
