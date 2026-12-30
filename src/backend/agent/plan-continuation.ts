@@ -51,6 +51,7 @@ const ASKS_TO_CONTINUE = new RegExp(
   String.raw`^(?:[^?？]*[.!]\s+)?(?:(?:(?:shall|should|can|may)\s+i|(?:do\s+you\s+)?want\s+me\s+to|would\s+you\s+like\s+me\s+to|ok(?:ay)?\s+(?:if\s+i|to))\s+)?${CONTINUE_VERB}${REST_OF_WORK}\s*\?+$`,
   "i",
 );
+const ENDS_QUESTION = /[?？](?=[?？!！"'”’»)\]）」』:：]*(?:\s|$|\P{ASCII}))/u;
 const SENTENCE_CHAR = String.raw`(?:[^.!?\n]|\.(?=\S))`;
 const NOT_WAITING = String.raw`(?!${SENTENCE_CHAR}*\b(?:(?:if|when|once|after|unless|until|as\s+soon\s+as)\s+(?:you|your)|get\s+back|once\s+approved|(?:your|the\s+user['’]s)\s+(?:approval|confirmation|permission)|later|tomorrow|next\s+(?:week|month|time)|back\s+in)\b)`;
 const NAMES_NEXT_STEP = new RegExp(
@@ -501,7 +502,9 @@ function withoutMarkup(text: string): string {
 
 export function asksAboveClosingList(answer: string | undefined): boolean {
   const { questionBeforeList } = closingParts(withoutMarkup(answer ?? ""));
-  return questionBeforeList !== null && !ASKS_TO_CONTINUE.test(questionBeforeList);
+  return (
+    questionBeforeList !== null && ENDS_QUESTION.test(questionBeforeList) && !ASKS_TO_CONTINUE.test(questionBeforeList)
+  );
 }
 
 export function leavesWorkUndone(answer: string | undefined): boolean {

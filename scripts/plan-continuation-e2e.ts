@@ -8958,6 +8958,12 @@ try {
           })),
           { name: "asks to go on", answer: goesOn, verdict: { verdict: "done" }, waits: false },
           { name: "no question", answer: asks.replace("?", "."), verdict: { verdict: "done" }, waits: false },
+          {
+            name: "address with a query",
+            answer: "Fetched https://api.example.com/items?page=1:\n\n- 40 new rows\n- 2 changed rows",
+            verdict: { verdict: "done", waitsForUser: false },
+            waits: false,
+          },
           { name: "text below", answer: `${asks}\n\nStep 1 is ready.`, verdict: { verdict: "done" }, waits: false },
           ...(finishCheck
             ? [{ name: "continue", answer: asks, verdict: { verdict: "continue" as const }, waits: false }]
